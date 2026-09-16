@@ -526,6 +526,81 @@
           ]
         },
         {
+          "name": "School Trip - Get School Administratives Info",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "" },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school/get-school-adminstratives-info",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school", "get-school-adminstratives-info"]
+            },
+            "description": "بترجع بيانات الإداري (المدير اللي اتعمله Register) عشان نستخرج الـ id بتاعه، تمهيداً لخطوة الـ Update اللي بعد كده."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "console.log('GET ADMINISTRATIVES INFO FULL RESPONSE:', JSON.stringify(json, null, 2));",
+                  "",
+                  "pm.test('Administrative record found', function () {",
+                  "    const list = json.schoolAdminstratives && json.schoolAdminstratives.data;",
+                  "    pm.expect(list).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "",
+                  "const admin = json.schoolAdminstratives.data[0];",
+                  "pm.collectionVariables.set('administrative_id', admin.id);",
+                  "pm.environment.set('administrative_id', admin.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "School Trip - Update Administrative (Complete Manager Data)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"{{school_id}}\",\n  \"name\": \"مدير مدرسة اختبار الرحلة\",\n  \"ssn\": \"{{$randomInt}}{{$timestamp}}\",\n  \"phone\": \"{{reg_phone}}\",\n  \"email\": \"{{reg_email}}\",\n  \"current_work_id\": 1,\n  \"specialization_id\": 11\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school/adminstratives/update/{{administrative_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school", "adminstratives", "update", "{{administrative_id}}"]
+            },
+            "description": "current_work_id ثابت دايماً = 1، specialization_id ثابت = 11 (حسب توضيح عزيز). الـ ssn لازم يبقى فريد كل تشغيلة زي باقي بيانات الـ Register."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "console.log('UPDATE ADMINISTRATIVE FULL RESPONSE:', JSON.stringify(json, null, 2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "School Trip - Step 6 (Manager Verification)",
           "request": {
             "method": "POST",
