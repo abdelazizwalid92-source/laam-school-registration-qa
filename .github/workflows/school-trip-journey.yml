@@ -1,0 +1,60 @@
+name: School Registration Journey
+
+# يشتغل تلقائي على أي push، وكمان ممكن تشغّله يدوي من تاب Actions على GitHub
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  run-school-trip-journey:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: pip install openpyxl
+
+      # الخطوة دي بتحصل تلقائي بالكامل - صفر تدخل يدوي
+      - name: Generate fresh students sheet
+        run: |
+          python3 scripts/generate_import_sheet.py \
+            --template "templates/طلاب_نظيف.xlsx" \
+            --output "test-data/students_run.xlsx" \
+            --ssn-column 20 --phone-column 2 --header-row 19 --phone-style international
+
+      - name: Generate fresh teachers sheet
+        run: |
+          python3 scripts/generate_import_sheet.py \
+            --template "templates/معلمين.xlsx" \
+            --output "test-data/teachers_run.xlsx" \
+            --ssn-column 23 --phone-column 5 --email-column 8 --header-row 16 --phone-style local
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Newman
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Run Postman Collection
+        run: |
+          newman run School-Registration-Journey.postman_collection.json \
+            -e School-Trip-Journey.postman_environment.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export newman-report.html
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: school-trip-journey-report
+          path: newman-report.html

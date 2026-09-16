@@ -1,0 +1,573 @@
+{
+  "info": {
+    "name": "School Registration Journey (school-trip)",
+    "description": "رحلة كاملة من إنشاء حساب مدير مدرسة جديد لحد إتمام تسجيل المدرسة (7 خطوات): Register -> Confirm -> Login -> Verify -> School Trip Steps 1-7 + check-school-reg-steps. الخطوات 4 و5 (استيراد الطلاب/المعلمين) بتترفع تلقائياً من ملفات بيتم توليدها ديناميكياً قبل تشغيل الكولكشن (راجع scripts/generate_import_sheet.py و pre-run.sh). بيانات الـ Register (name/email/phone) بتتولد عشوائياً في كل تشغيلة عن طريق {{$randomInt}} و{{$timestamp}} عشان مايحصلش تصادم uniqueness.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "students_file_path", "value": "test-data/students_run.xlsx", "type": "string" },
+    { "key": "teachers_file_path", "value": "test-data/teachers_run.xlsx", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Auth - Register (Create Account)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Test {{$randomInt}}\",\n  \"email\": \"{{reg_email}}\",\n  \"phone\": \"{{reg_phone}}\",\n  \"password\": \"{{reg_password}}\",\n  \"password_confirmation\": \"{{reg_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// بيولّد رقم هاتف سعودي فريد + إيميل فريد لكل تشغيلة",
+                  "// عشان الـ Register منيتصدمش بمشكلة 'الرقم/الإيميل مسجل قبل كده'",
+                  "const randomDigits = (n) => Array.from({length: n}, () => Math.floor(Math.random() * 10)).join('');",
+                  "const phone = '05' + randomDigits(8);",
+                  "const email = `qa.${Date.now()}.${randomDigits(4)}@laam-test.com`;",
+                  "",
+                  "pm.environment.set('reg_phone', phone);",
+                  "pm.environment.set('reg_email', email);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('OTP returned', function () {",
+                  "    pm.expect(json).to.have.property('otp');",
+                  "});",
+                  "",
+                  "pm.environment.set('register_otp', json.otp);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Auth - Register Confirm",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Test\",\n  \"email\": \"{{reg_email}}\",\n  \"phone\": \"{{reg_phone}}\",\n  \"password\": \"{{reg_password}}\",\n  \"password_confirmation\": \"{{reg_password}}\",\n  \"otp\": \"{{register_otp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/auth/register/confirm",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "auth", "register", "confirm"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('Account created and phone verified', function () {",
+                  "    pm.expect(json).to.have.property('token');",
+                  "    pm.expect(json).to.have.property('userData');",
+                  "});",
+                  "",
+                  "// ملحوظة: الـ token ده مش المستخدم في school-trip -",
+                  "// الفلو المتفق عليه بيعمل Login منفصل بعد كده"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Auth - Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{reg_phone}}\",\n  \"password\": \"{{reg_password}}\",\n  \"board_type\": \"school_manager\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('OTP returned (staging bypass)', function () {",
+                  "    pm.expect(json).to.have.property('otp');",
+                  "});",
+                  "",
+                  "pm.environment.set('login_otp', json.otp);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Auth - Verify Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{reg_phone}}\",\n  \"otp\": \"{{login_otp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/auth/verfiy-login",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "auth", "verfiy-login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('Token returned', function () {",
+                  "    pm.expect(json).to.have.property('token');",
+                  "});",
+                  "",
+                  "pm.environment.set('auth_token', json.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "School Trip - Journey",
+      "item": [
+        {
+          "name": "School Trip - Step 1 (Create School - not_shared)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"not_shared\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/1",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "1"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('schoolIds returned', function () {",
+                  "    pm.expect(json.schoolIds).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.environment.set('school_id', json.schoolIds[0]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "School Trip - Step 2 (Basic School Data)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": {{school_id}},\n  \"gender\": \"male\",\n  \"shift\": \"morning\",\n  \"name\": \"مدرسة اختبار الرحلة QA\",\n  \"ministry_number\": \"{{$randomInt}}{{$timestamp}}\",\n  \"education_type\": \"governmental\",\n  \"founding_date_type\": \"hijri\",\n  \"address\": \"شارع الاختبار، مكة المكرمة\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/2",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "2"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('school object returned with next_step', function () {",
+                  "    pm.expect(json.school).to.have.property('next_step');",
+                  "    pm.expect(json.school.next_step).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "School Trip - Step 3 (Facilities)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": {{school_id}},\n  \"building_type\": \"governmental\",\n  \"building_status\": \"good\",\n  \"n_class\": 12,\n  \"n_bathrooms\": 6,\n  \"n_floors\": 2,\n  \"n_team_rooms\": 1,\n  \"n_management_rooms\": 2,\n  \"n_computer_laps\": 1,\n  \"n_science_laps\": 1,\n  \"n_ware_houses\": 1,\n  \"n_learning_resources\": 1,\n  \"n_activity_rooms\": 1,\n  \"n_meeting_rooms\": 1,\n  \"n_sport_houses\": 1,\n  \"n_theaters\": 0,\n  \"n_playgrouonds\": 1,\n  \"n_outdoors_court\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/3",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "3"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('schoolFacilitie returned', function () {",
+                  "    pm.expect(json.schoolFacilitie).to.have.property('building_type');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "School Trip - Step 4 (Import Students)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "school_id", "value": "{{school_id}}", "type": "text" },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "test-data/students_run.xlsx"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/4",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "4"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('import_summary returned', function () {",
+                  "    pm.expect(json).to.have.property('import_summary');",
+                  "});",
+                  "",
+                  "// السيناريو الخطير: status 200 لكن reg_step4 فعلياً incompleted",
+                  "// لازم نتأكد فعلياً إن فيه طلاب اتقبلوا، مش بس status code",
+                  "pm.test('Step 4 actually completed (valid students > 0)', function () {",
+                  "    pm.expect(json.import_summary.valid).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "School Trip - Step 5 (Import Teachers)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "school_id", "value": "{{school_id}}", "type": "text" },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "test-data/teachers_run.xlsx"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/5",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "5"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('summary returned', function () {",
+                  "    pm.expect(json).to.have.property('summary');",
+                  "});",
+                  "",
+                  "// السيناريو الخطير: status 200 لكن reg_step5 فعلياً incompleted",
+                  "pm.test('Step 5 actually completed (active_teachers > 0)', function () {",
+                  "    pm.expect(json.summary.active_teachers).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "School Trip - Step 6 (Manager Verification)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": {{school_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/6",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "6"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 (manager exists & complete)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('Correct success message', function () {",
+                  "    pm.expect(json.message).to.eql('adminstrative record stored successfully');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "School Trip - Step 7 (Contact Info + Finish)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": {{school_id}},\n  \"phone\": \"0512345678\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/7",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "7"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('schoolReference returned', function () {",
+                  "    pm.expect(json).to.have.property('schoolReference');",
+                  "});",
+                  "",
+                  "// ملحوظة: registration_complete مش ظاهر في response الخطوة دي نفسها -",
+                  "// بيتأكد منه في الـ request اللي بعد كده (Check Registration Steps)"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "School Trip - Check Registration Steps",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": {{school_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/check-school-reg-steps",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "check-school-reg-steps"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('All 7 steps completed', function () {",
+                  "    const steps = json.regSteps;",
+                  "    for (let i = 1; i <= 7; i++) {",
+                  "        pm.expect(steps['step' + i]).to.eql('completed');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "School Trip - Edge Cases",
+      "item": [
+        {
+          "name": "Guard - Step Skipping (should fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": {{school_id}},\n  \"building_type\": \"governmental\",\n  \"building_status\": \"good\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/3",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "3"]
+            },
+            "description": "لازم يتشغل على مدرسة جديدة لسه في step 1 بس، عشان يثبت إن الـ Guard شغال"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 422 (step skipping blocked)', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test('Correct error message', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(JSON.stringify(json)).to.include('you_must_complete_the_previous_steps_first');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Guard - Invalid school_id (should 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": 999999999\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/{{version}}/school-trip/register/step/6",
+              "host": ["{{base_url}}"],
+              "path": ["{{version}}", "school-trip", "register", "step", "6"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
