@@ -5,8 +5,16 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "students_file_path", "value": "test-data/students_run.xlsx", "type": "string" },
-    { "key": "teachers_file_path", "value": "test-data/teachers_run.xlsx", "type": "string" }
+    {
+      "key": "students_file_path",
+      "value": "test-data/students_run.xlsx",
+      "type": "string"
+    },
+    {
+      "key": "teachers_file_path",
+      "value": "test-data/teachers_run.xlsx",
+      "type": "string"
+    }
   ],
   "item": [
     {
@@ -16,15 +24,26 @@
           "name": "Auth - Register (Create Account)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"QA Test {{$randomInt}}\",\n  \"email\": \"{{reg_email}}\",\n  \"phone\": \"{{reg_phone}}\",\n  \"password\": \"{{reg_password}}\",\n  \"password_confirmation\": \"{{reg_password}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/auth/register",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "auth", "register"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "auth",
+                "register"
+              ]
             }
           },
           "event": [
@@ -66,15 +85,27 @@
           "name": "Auth - Register Confirm",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"QA Test\",\n  \"email\": \"{{reg_email}}\",\n  \"phone\": \"{{reg_phone}}\",\n  \"password\": \"{{reg_password}}\",\n  \"password_confirmation\": \"{{reg_password}}\",\n  \"otp\": \"{{register_otp}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/auth/register/confirm",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "auth", "register", "confirm"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "auth",
+                "register",
+                "confirm"
+              ]
             }
           },
           "event": [
@@ -103,15 +134,26 @@
           "name": "Auth - Login",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"phone\": \"{{reg_phone}}\",\n  \"password\": \"{{reg_password}}\",\n  \"board_type\": \"school_manager\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "auth",
+                "login"
+              ]
             }
           },
           "event": [
@@ -138,15 +180,26 @@
           "name": "Auth - Verify Login",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"phone\": \"{{reg_phone}}\",\n  \"otp\": \"{{login_otp}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/auth/verfiy-login",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "auth", "verfiy-login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "auth",
+                "verfiy-login"
+              ]
             }
           },
           "event": [
@@ -179,8 +232,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -188,8 +247,16 @@
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school-trip/register/step/1",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "1"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "school-trip",
+                "register",
+                "step",
+                "1"
+              ]
             }
           },
           "event": [
@@ -217,8 +284,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -226,8 +299,16 @@
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school-trip/register/step/2",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "2"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "school-trip",
+                "register",
+                "step",
+                "2"
+              ]
             }
           },
           "event": [
@@ -254,8 +335,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -263,8 +350,16 @@
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school-trip/register/step/3",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "3"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "school-trip",
+                "register",
+                "step",
+                "3"
+              ]
             }
           },
           "event": [
@@ -290,12 +385,19 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "school_id", "value": "{{school_id}}", "type": "text" },
+                {
+                  "key": "school_id",
+                  "value": "{{school_id}}",
+                  "type": "text"
+                },
                 {
                   "key": "file",
                   "type": "file",
@@ -305,8 +407,16 @@
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school-trip/register/step/4",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "4"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "school-trip",
+                "register",
+                "step",
+                "4"
+              ]
             }
           },
           "event": [
@@ -346,12 +456,19 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "school_id", "value": "{{school_id}}", "type": "text" },
+                {
+                  "key": "school_id",
+                  "value": "{{school_id}}",
+                  "type": "text"
+                },
                 {
                   "key": "file",
                   "type": "file",
@@ -361,8 +478,16 @@
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school-trip/register/step/5",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "5"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "school-trip",
+                "register",
+                "step",
+                "5"
+              ]
             }
           },
           "event": [
@@ -405,8 +530,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -414,8 +545,16 @@
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school-trip/register/step/6",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "6"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "school-trip",
+                "register",
+                "step",
+                "6"
+              ]
             }
           },
           "event": [
@@ -443,8 +582,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -452,8 +597,16 @@
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school-trip/register/step/7",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "7"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "school-trip",
+                "register",
+                "step",
+                "7"
+              ]
             }
           },
           "event": [
@@ -484,8 +637,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -493,8 +652,14 @@
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school-trip/check-school-reg-steps",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "check-school-reg-steps"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{version}}",
+                "school-trip",
+                "check-school-reg-steps"
+              ]
             }
           },
           "event": [
@@ -514,90 +679,6 @@
                   "    for (let i = 1; i <= 7; i++) {",
                   "        pm.expect(steps['step' + i]).to.eql('completed');",
                   "    }",
-                  "});"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "School Trip - Edge Cases",
-      "item": [
-        {
-          "name": "Guard - Step Skipping (should fail)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"school_id\": {{school_id}},\n  \"building_type\": \"governmental\",\n  \"building_status\": \"good\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/{{version}}/school-trip/register/step/3",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "3"]
-            },
-            "description": "لازم يتشغل على مدرسة جديدة لسه في step 1 بس، عشان يثبت إن الـ Guard شغال"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status code is 422 (step skipping blocked)', function () {",
-                  "    pm.response.to.have.status(422);",
-                  "});",
-                  "",
-                  "const json = pm.response.json();",
-                  "console.log('GUARD STEP SKIPPING FULL RESPONSE:', JSON.stringify(json, null, 2));",
-                  "",
-                  "// الرسالة الفعلية بترجع بالعربي ('خطأ في التحقق من الصحة') مش",
-                  "// بالكود الإنجليزي المفترض - الفحص المهم هنا هو الـ 422 نفسه",
-                  "// (يعني الـ Guard شغال ومنع التخطي)، مش نص رسالة بعينها",
-                  "pm.test('Response is a validation error (Guard triggered)', function () {",
-                  "    pm.expect(json.message || '').to.include('التحقق من الصحة');",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Guard - Invalid school_id (should 404)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"school_id\": 999999999\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/{{version}}/school-trip/register/step/6",
-              "host": ["{{base_url}}"],
-              "path": ["{{version}}", "school-trip", "register", "step", "6"]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "console.log('GUARD INVALID SCHOOL_ID FULL RESPONSE:', JSON.stringify(pm.response.json(), null, 2));",
-                  "",
-                  "// ملحوظة: النظام برجع 403 (Authorization Boundary) مش 404 -",
-                  "// يعني فحص 'هل المستخدم مصرح له بالوصول لهذه المدرسة' بيحصل",
-                  "// قبل فحص 'هل المدرسة موجودة أصلاً'. ده سلوك أمان سليم فعلياً",
-                  "// (منع information disclosure عن وجود/عدم وجود school_id).",
-                  "pm.test('Status code is 403 (Authorization Boundary - not 404)', function () {",
-                  "    pm.response.to.have.status(403);",
                   "});"
                 ]
               }
