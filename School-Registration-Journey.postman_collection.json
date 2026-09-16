@@ -530,15 +530,16 @@
           "request": {
             "method": "POST",
             "header": [
+              { "key": "Content-Type", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}" }
             ],
-            "body": { "mode": "raw", "raw": "" },
+            "body": { "mode": "raw", "raw": "{\n  \"school_id\": \"{{school_id}}\"\n}" },
             "url": {
               "raw": "{{base_url}}/{{version}}/school/get-school-adminstratives-info",
               "host": ["{{base_url}}"],
               "path": ["{{version}}", "school", "get-school-adminstratives-info"]
             },
-            "description": "بترجع بيانات الإداري (المدير اللي اتعمله Register) عشان نستخرج الـ id بتاعه، تمهيداً لخطوة الـ Update اللي بعد كده."
+            "description": "بترجع بيانات الإداري (المدير اللي اتعمله Register) عشان نستخرج الـ id بتاعه، تمهيداً لخطوة الـ Update اللي بعد كده. محتاجة school_id في الـ body."
           },
           "event": [
             {
