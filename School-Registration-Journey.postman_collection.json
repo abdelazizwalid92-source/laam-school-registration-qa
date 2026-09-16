@@ -576,16 +576,26 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"school_id\": \"{{school_id}}\",\n  \"name\": \"مدير مدرسة اختبار الرحلة\",\n  \"ssn\": \"{{$randomInt}}{{$timestamp}}\",\n  \"phone\": \"{{reg_phone}}\",\n  \"email\": \"{{reg_email}}\",\n  \"current_work_id\": 1,\n  \"specialization_id\": 11\n}"
+              "raw": "{\n  \"school_id\": \"{{school_id}}\",\n  \"name\": \"مدير مدرسة اختبار الرحلة\",\n  \"ssn\": \"{{admin_ssn}}\",\n  \"phone\": \"{{reg_phone}}\",\n  \"email\": \"{{reg_email}}\",\n  \"current_work_id\": 1,\n  \"specialization_id\": 11\n}"
             },
             "url": {
               "raw": "{{base_url}}/{{version}}/school/adminstratives/update/{{administrative_id}}",
               "host": ["{{base_url}}"],
               "path": ["{{version}}", "school", "adminstratives", "update", "{{administrative_id}}"]
             },
-            "description": "current_work_id ثابت دايماً = 1، specialization_id ثابت = 11 (حسب توضيح عزيز). الـ ssn لازم يبقى فريد كل تشغيلة زي باقي بيانات الـ Register."
+            "description": "current_work_id ثابت دايماً = 1، specialization_id ثابت = 11 (حسب توضيح عزيز). الـ ssn لازم يبقى 10 أرقام بالظبط وفريد كل تشغيلة (بيتولد في الـ pre-request script)."
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// السيرفر بيرفض أي ssn مش 10 أرقام بالظبط",
+                  "const randomDigits = (n) => Array.from({length: n}, () => Math.floor(Math.random() * 10)).join('');",
+                  "pm.collectionVariables.set('admin_ssn', randomDigits(10));"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
