@@ -49,8 +49,9 @@ jobs:
         run: |
           newman run School-Registration-Journey.postman_collection.json \
             -e School-Trip-Journey.postman_environment.json \
-            --reporters cli,htmlextra \
-            --reporter-htmlextra-export newman-report.html
+            --reporters cli,htmlextra,json \
+            --reporter-htmlextra-export newman-report.html \
+            --reporter-json-export newman-report.json
 
       - name: Upload test report
         if: always()
@@ -58,3 +59,48 @@ jobs:
         with:
           name: school-trip-journey-report
           path: newman-report.html
+
+      # يستخرج رقم موبايل وباسورد المدير الجديد من نتيجة آخر environment
+      # بتاعة Newman (المتغيرات اللي اتحطت وقت الـ run: reg_phone, reg_password)
+      - name: Extract admin credentials
+        if: always()
+        run: |
+          python3 - << 'EOF'
+          import json
+
+          try:
+              with open("newman-report.json") as f:
+                  data = json.load(f)
+              env_vars = data["environment"]["values"]
+              phone = next((v["value"] for v in env_vars if v["key"] == "reg_phone"), "غير متاح")
+              password = next((v["value"] for v in env_vars if v["key"] == "reg_password"), "غير متاح")
+          except Exception as e:
+              phone = f"تعذر الاستخراج: {e}"
+              password = "غير متاح"
+
+          with open("admin_credentials.env", "w") as f:
+              f.write(f"ADMIN_PHONE={phone}\n")
+              f.write(f"ADMIN_PASSWORD={password}\n")
+          EOF
+          cat admin_credentials.env >> "$GITHUB_ENV"
+
+      - name: Send email notification
+        if: always()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.sendgrid.net
+          server_port: 587
+          username: apikey
+          password: ${{ secrets.SENDGRID_API_KEY }}
+          subject: "نتيجة School Registration Journey - ${{ job.status }}"
+          to: abdelazizwalid92@gmail.com
+          from: abdelazizwalid92@gmail.com
+          body: |
+            حالة التشغيلة: ${{ job.status }}
+
+            بيانات مدير المدرسة الجديد (لو الرحلة نجحت):
+            رقم الموبايل: ${{ env.ADMIN_PHONE }}
+            الباسورد: ${{ env.ADMIN_PASSWORD }}
+
+            رابط التقرير الكامل والـ logs:
+            https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
