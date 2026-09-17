@@ -31,9 +31,13 @@ import openpyxl
 
 
 def generate_unique_ssn(existing: set, prefix: str) -> str:
-    """يولد رقم هوية فريد بادئ بالـ prefix (10 أرقام)."""
+    """يولد رقم هوية فريد بادئ بالـ prefix (10 أرقام). الرقم الأول دايماً
+    من 1-9 (مش صفر) عشان لو الخلية اتحولت لـ int في أي مرحلة الطول
+    منيقصش (صفر أول بيضيع تلقائي في أي تحويل رقمي)."""
     while True:
         candidate = prefix + "".join(random.choices(string.digits, k=10 - len(prefix)))
+        if candidate[0] == "0":
+            continue
         if candidate not in existing:
             existing.add(candidate)
             return candidate
@@ -105,8 +109,11 @@ def main():
 
         if phone_cell.value is not None:
             new_phone = generate_unique_phone(seen_phones, style=args.phone_style)
-            # نفس المبدأ: نحافظ على النوع الأصلي (رقم أو نص)
-            phone_cell.value = int(new_phone) if isinstance(phone_cell.value, (int, float)) else new_phone
+            # الـ phone السعودي بيبدأ بصفر دايماً (05... أو حتى الدولي 9665...
+            # لأ ده مش بيبدأ بصفر) - لكن الصيغة المحلية 'local' بتبدأ بصفر
+            # فعلياً، فتحويلها لـ int هيفقد الصفر الأول ويقصر الرقم. نخليها
+            # نص دايماً بغض النظر عن نوع الخلية الأصلي، تفادياً لمشكلة الصفر.
+            phone_cell.value = new_phone
 
         if email_cell is not None and email_cell.value is not None:
             email_cell.value = generate_unique_email(seen_emails, run_prefix)
