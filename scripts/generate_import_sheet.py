@@ -30,14 +30,14 @@ import string
 import openpyxl
 
 
-def generate_unique_ssn(existing: set, prefix: str) -> str:
-    """يولد رقم هوية فريد بادئ بالـ prefix (10 أرقام). الرقم الأول دايماً
-    من 1-9 (مش صفر) عشان لو الخلية اتحولت لـ int في أي مرحلة الطول
-    منيقصش (صفر أول بيضيع تلقائي في أي تحويل رقمي)."""
+def generate_unique_ssn(existing: set) -> str:
+    """يولد رقم هوية سعودي فريد (10 أرقام)، يبدأ دايماً بـ 1 (مواطن)
+    أو 2 (مقيم) زي النمط الرسمي لأرقام الهوية/الإقامة السعودية -
+    وهو الشرط اللي كان الباك اند بيرفض عليه (كل الأرقام اللي كانت
+    بتبدأ بحاجة تانية غير 1/2 كانت بترفض كـ 'صيغة غير صحيحة')."""
     while True:
-        candidate = prefix + "".join(random.choices(string.digits, k=10 - len(prefix)))
-        if candidate[0] == "0":
-            continue
+        first_digit = random.choice(["1", "2"])
+        candidate = first_digit + "".join(random.choices(string.digits, k=9))
         if candidate not in existing:
             existing.add(candidate)
             return candidate
@@ -102,7 +102,7 @@ def main():
             continue
 
         if ssn_cell.value is not None:
-            new_ssn = generate_unique_ssn(seen_ssns, run_prefix)
+            new_ssn = generate_unique_ssn(seen_ssns)
             # نحافظ على نفس نوع البيانات الأصلي (رقم أو نص) بدل ما نفرض نص دايماً -
             # بعض القوالب (زي المعلمين) بتشترط رقم صحيح، والتحويل لنص كان بيكسر التحقق
             ssn_cell.value = int(new_ssn) if isinstance(ssn_cell.value, (int, float)) else new_ssn
