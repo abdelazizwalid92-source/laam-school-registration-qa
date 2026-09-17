@@ -94,7 +94,7 @@ jobs:
           password: ${{ secrets.SENDGRID_API_KEY }}
           subject: "نتيجة School Registration Journey - ${{ job.status }}"
           to: abdelazizwalid92@gmail.com
-          from: abdelazizwalid92@gmail.com
+          from: Laam QA Bot <abdelazizwalid92@gmail.com>
           body: |
             حالة التشغيلة: ${{ job.status }}
 
