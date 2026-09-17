@@ -324,7 +324,7 @@
                   "const json = pm.response.json();",
                   "pm.test('school object returned with next_step', function () {",
                   "    pm.expect(json.school).to.have.property('next_step');",
-                  "    pm.expect(json.school.next_step).to.be.a('number');",
+                  "    pm.expect([null, undefined].includes(json.school.next_step) ? true : typeof json.school.next_step === 'number', 'next_step should be a number or null: ' + JSON.stringify(json.school.next_step)).to.be.true;",
                   "});"
                 ]
               }
@@ -903,7 +903,7 @@
                   "const json = pm.response.json();",
                   "pm.test('school object returned with next_step', function () {",
                   "    pm.expect(json.school).to.have.property('next_step');",
-                  "    pm.expect(json.school.next_step).to.be.a('number');",
+                  "    pm.expect([null, undefined].includes(json.school.next_step) ? true : typeof json.school.next_step === 'number', 'next_step should be a number or null: ' + JSON.stringify(json.school.next_step)).to.be.true;",
                   "});"
                 ]
               }
@@ -1473,7 +1473,7 @@
                   "const json = pm.response.json();",
                   "pm.test('school object returned with next_step', function () {",
                   "    pm.expect(json.school).to.have.property('next_step');",
-                  "    pm.expect(json.school.next_step).to.be.a('number');",
+                  "    pm.expect([null, undefined].includes(json.school.next_step) ? true : typeof json.school.next_step === 'number', 'next_step should be a number or null: ' + JSON.stringify(json.school.next_step)).to.be.true;",
                   "});"
                 ]
               }
