@@ -656,7 +656,7 @@
                   "console.log('STEP 6 FULL RESPONSE:', JSON.stringify(json, null, 2));",
                   "",
                   "pm.test('Correct success message', function () {",
-                  "    pm.expect(json.message).to.eql('adminstrative record stored successfully');",
+                  "    pm.expect(json.message).to.eql('تم أضافة بيانات أداري بنجاح');",
                   "});"
                 ]
               }
