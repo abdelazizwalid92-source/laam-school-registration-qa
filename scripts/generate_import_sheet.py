@@ -24,6 +24,7 @@ run منيتصدمش بـ uniqueness constraint لو اتشغل أكتر من م
 """
 
 import argparse
+import os
 import random
 import string
 import openpyxl
@@ -111,6 +112,11 @@ def main():
             email_cell.value = generate_unique_email(seen_emails, run_prefix)
 
         changed += 1
+
+    # يتأكد إن مجلد الحفظ موجود قبل ما يكتب فيه (يشتغل من أي مكان بيتنفذ منه)
+    output_dir = os.path.dirname(args.output)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
 
     wb.save(args.output)
     print(f"تم إنشاء الملف: {args.output}")
