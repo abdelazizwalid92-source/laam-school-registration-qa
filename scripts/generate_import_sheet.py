@@ -24,7 +24,6 @@ run منيتصدمش بـ uniqueness constraint لو اتشغل أكتر من م
 """
 
 import argparse
-import os
 import random
 import string
 import openpyxl
@@ -98,20 +97,20 @@ def main():
             continue
 
         if ssn_cell.value is not None:
-            ssn_cell.value = generate_unique_ssn(seen_ssns, run_prefix)
+            new_ssn = generate_unique_ssn(seen_ssns, run_prefix)
+            # نحافظ على نفس نوع البيانات الأصلي (رقم أو نص) بدل ما نفرض نص دايماً -
+            # بعض القوالب (زي المعلمين) بتشترط رقم صحيح، والتحويل لنص كان بيكسر التحقق
+            ssn_cell.value = int(new_ssn) if isinstance(ssn_cell.value, (int, float)) else new_ssn
 
         if phone_cell.value is not None:
-            phone_cell.value = generate_unique_phone(seen_phones, style=args.phone_style)
+            new_phone = generate_unique_phone(seen_phones, style=args.phone_style)
+            # نفس المبدأ: نحافظ على النوع الأصلي (رقم أو نص)
+            phone_cell.value = int(new_phone) if isinstance(phone_cell.value, (int, float)) else new_phone
 
         if email_cell is not None and email_cell.value is not None:
             email_cell.value = generate_unique_email(seen_emails, run_prefix)
 
         changed += 1
-
-    # يتأكد إن مجلد الحفظ موجود قبل ما يكتب فيه (يشتغل من أي مكان بيتنفذ منه)
-    output_dir = os.path.dirname(args.output)
-    if output_dir:
-        os.makedirs(output_dir, exist_ok=True)
 
     wb.save(args.output)
     print(f"تم إنشاء الملف: {args.output}")
